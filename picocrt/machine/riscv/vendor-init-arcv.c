@@ -189,9 +189,39 @@ _arcv_fusion_enable(void)
     _arcv_csr_write(CSR_NUM_ARCV_MEXEC_CTRL, mexec);
 }
 
+/*
+ * Zero all floating-point registers. mstatus.FS has already
+ * been enabled by _start before the vendor init hook runs.
+ */
+#if defined(__riscv_flen) && !defined(__riscv_zfinx) && !defined(__riscv_zdinx) \
+    && (__riscv_flen == 32 || __riscv_flen == 64)
+#if __riscv_flen == 32
+#define _ARCV_FP_ZERO_INSN "fmv.w.x"
+#elif __riscv_xlen == 64
+#define _ARCV_FP_ZERO_INSN "fmv.d.x"
+#else
+#define _ARCV_FP_ZERO_INSN "fcvt.d.w"
+#endif
+
+static inline void __attribute__((always_inline))
+_arcv_fpu_init(void)
+{
+    __asm__(".irp reg, 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,"
+             "16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31\n"
+             _ARCV_FP_ZERO_INSN " f\\reg, zero\n"
+             ".endr");
+}
+#else
+static inline void __attribute__((always_inline))
+_arcv_fpu_init(void)
+{
+}
+#endif
+
 void __attribute__((target("arch=+zicsr")))
 __picocrt_vendor_init(void)
 {
+    _arcv_fpu_init();
     _arcv_cache_enable();
     _arcv_vector_enable();
     _arcv_dual_issue_enable();
