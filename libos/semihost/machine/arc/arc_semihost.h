@@ -208,27 +208,27 @@ enum {
 #define SWI "swi"
 #endif
 
-static inline uintptr_t
+static inline intptr_t
 arc_semihost0(uintptr_t op)
 {
     register uintptr_t r_op __asm__("r8") = op;
     register uintptr_t r_r0 __asm__("r0");
 
     __asm__ volatile(SWI : "=r"(r_r0) : "r"(r_op));
-    return r_r0;
+    return (intptr_t)r_r0;
 }
 
-static inline uintptr_t
+static inline intptr_t
 arc_semihost1(uintptr_t op, uintptr_t r0)
 {
     register uintptr_t r_op __asm__("r8") = op;
     register uintptr_t r_r0 __asm__("r0") = r0;
 
     __asm__ volatile(SWI : "=r"(r_r0) : "r"(r_op), "r"(r_r0));
-    return r_r0;
+    return (intptr_t)r_r0;
 }
 
-static inline uintptr_t
+static inline intptr_t
 arc_semihost2(uintptr_t op, uintptr_t r0, uintptr_t r1)
 {
     register uintptr_t r_op __asm__("r8") = op;
@@ -236,10 +236,10 @@ arc_semihost2(uintptr_t op, uintptr_t r0, uintptr_t r1)
     register uintptr_t r_r1 __asm__("r1") = r1;
 
     __asm__ volatile(SWI : "=r"(r_r0) : "r"(r_op), "r"(r_r0), "r"(r_r1));
-    return r_r0;
+    return (intptr_t)r_r0;
 }
 
-static inline uintptr_t
+static inline intptr_t
 arc_semihost3(uintptr_t op, uintptr_t r0, uintptr_t r1, uintptr_t r2)
 {
     register uintptr_t r_op __asm__("r8") = op;
@@ -248,7 +248,7 @@ arc_semihost3(uintptr_t op, uintptr_t r0, uintptr_t r1, uintptr_t r2)
     register uintptr_t r_r2 __asm__("r2") = r2;
 
     __asm__ volatile(SWI : "=r"(r_r0) : "r"(r_op), "r"(r_r0), "r"(r_r1), "r"(r_r2));
-    return r_r0;
+    return (intptr_t)r_r0;
 }
 
 void arc_semihost_errno(int def);
